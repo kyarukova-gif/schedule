@@ -591,8 +591,8 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
     // автоответ заявителю на его почту
     d.set('_autoresponse', 'Здравствуйте! Мы получили вашу заявку на новогодний мастер-класс 20 декабря в 11:30 на вилле «Гармония» (314 Corniche de Magnan, Nice). Организатор свяжется с вами, чтобы подтвердить запись и уточнить все детали. Оплата наличными на месте. До встречи!');
 
-    send.disabled = true; send.textContent = 'Отправляю...';
-    var ctl = new AbortController(); var timer = setTimeout(function(){ ctl.abort(); }, 20000);
+    send.disabled = true; send.textContent = 'Отправляю, это может занять до минуты...';
+    var ctl = new AbortController(); var timer = setTimeout(function(){ ctl.abort(); }, 60000);
     fetch(ENDPOINT, {method:'POST', headers:{'Accept':'application/json'}, body:d, signal:ctl.signal})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, j:j}; }); })
       .then(function(res){
