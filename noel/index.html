@@ -399,7 +399,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
           </label>
 
           <label class="f" data-f="email">Электронная почта
-            <input type="email" id="email" name="Email" autocomplete="email" inputmode="email" required>
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required>
             <span class="fe">Проверьте адрес почты.</span>
           </label>
 
@@ -588,17 +588,22 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
     d.set('_replyto', $('#email').value.trim());
     d.set('Событие', 'Новогодний мастер-класс, 20 декабря, 11:30, Вилла Гармония, Nice');
     d.set('Оплата', 'наличными на месте');
+    // автоответ заявителю на его почту
+    d.set('_autoresponse', 'Здравствуйте! Мы получили вашу заявку на новогодний мастер-класс 20 декабря в 11:30 на вилле «Гармония» (314 Corniche de Magnan, Nice). Организатор свяжется с вами, чтобы подтвердить запись и уточнить все детали. Оплата наличными на месте. До встречи!');
 
     send.disabled = true; send.textContent = 'Отправляю...';
-    fetch(ENDPOINT, {method:'POST', headers:{'Accept':'application/json'}, body:d})
+    var ctl = new AbortController(); var timer = setTimeout(function(){ ctl.abort(); }, 20000);
+    fetch(ENDPOINT, {method:'POST', headers:{'Accept':'application/json'}, body:d, signal:ctl.signal})
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, j:j}; }); })
       .then(function(res){
+        clearTimeout(timer);
         if(!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || '');
         form.style.display = 'none';
         var done = $('#done'); done.style.display = 'block';
         done.scrollIntoView({behavior:'smooth', block:'center'});
       })
       .catch(function(){
+        clearTimeout(timer);
         showMsg('Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз. Если ошибка повторится, напишите Лейле в директ в Instagram: @365colorfull_leyla.');
         send.disabled = false; send.textContent = 'Отправить заявку';
       });
