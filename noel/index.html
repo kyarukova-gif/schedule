@@ -374,17 +374,20 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
       </div>
 
       <div>
-        <form id="form" novalidate>
+        <form id="form" name="masterclass" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+          <input type="hidden" name="form-name" value="masterclass">
+          <input type="hidden" name="event" value="Новогодний мастер-класс, 20 декабря, 11:30, Вилла Гармония, Nice">
+          <input type="hidden" name="payment" value="наличными на месте">
           <h3>Запись на мастер-класс</h3>
-          <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
 
           <label class="f" data-f="name">Имя и фамилия
-            <input type="text" id="name" name="Имя" autocomplete="name" required>
+            <input type="text" id="name" name="name" autocomplete="name" required>
             <span class="fe">Укажите имя.</span>
           </label>
 
           <label class="f" data-f="variant">Что будете делать
-            <select id="variant" name="Вариант" required>
+            <select id="variant" name="variant" required>
               <option value="">Выберите вариант</option>
               <option value="Композиция с хвоей и украшениями - 50 €">Композиция с хвоей и украшениями - 50 €</option>
               <option value="Композиция с хвоей, украшениями и свечой - 55 €">Композиция с хвоей, украшениями и свечой - 55 €</option>
@@ -394,7 +397,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
           </label>
 
           <label class="f" data-f="phone">Телефон для связи <small>С кодом страны, например +33 6 12 34 56 78</small>
-            <input type="tel" id="phone" name="Телефон" autocomplete="tel" inputmode="tel" required>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required>
             <span class="fe">Укажите номер телефона, чтобы организатор мог связаться с вами.</span>
           </label>
 
@@ -404,19 +407,19 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
           </label>
 
           <label class="f">Комментарий <small>Необязательно. Например, придёте вдвоём</small>
-            <textarea name="Комментарий" maxlength="400"></textarea>
+            <textarea name="comment" maxlength="400"></textarea>
           </label>
 
           <div class="cash"><i aria-hidden="true">€</i><span>Оплата наличными на месте, в день мастер-класса.</span></div>
 
           <div data-f="confirm">
-            <label class="check"><input type="checkbox" id="confirm" name="Подтверждение" value="да">
+            <label class="check"><input type="checkbox" id="confirm" name="confirm" value="да">
               <span>Я оплачу участие наличными на месте. Я понимаю, что, если не приду, я занимаю место другого человека, и, если не смогу быть, обязательно заранее сообщу организатору.</span></label>
             <span class="fe">Нужно подтвердить бронирование.</span>
           </div>
 
           <div data-f="privacy">
-            <label class="check"><input type="checkbox" id="privacy" name="Согласие с политикой конфиденциальности" value="да">
+            <label class="check"><input type="checkbox" id="privacy" name="privacy" value="да">
               <span>Я согласен(на) с <button type="button" class="linkbtn" data-policy>политикой конфиденциальности</button> и обработкой моих данных для записи на мастер-класс.</span></label>
             <span class="fe">Без согласия мы не сможем принять заявку.</span>
           </div>
@@ -578,35 +581,42 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
     e.preventDefault(); showMsg('');
     var bad = check();
     if(bad.length){ form.querySelector('[data-f="'+bad[0]+'"]').scrollIntoView({behavior:'smooth', block:'center'}); return; }
-    if(form.elements['_honey'].value) return;
+    if(form.elements['bot-field'].value) return;
 
-    var d = new FormData(form);
-    d.delete('_honey');
-    d.set('_subject', 'Запись на мастер-класс 20 декабря: ' + $('#name').value.trim());
-    d.set('_template', 'table');
-    d.set('_captcha', 'false');
-    d.set('_replyto', $('#email').value.trim());
-    d.set('Событие', 'Новогодний мастер-класс, 20 декабря, 11:30, Вилла Гармония, Nice');
-    d.set('Оплата', 'наличными на месте');
-    // автоответ заявителю на его почту
+    var v = function(id){ return $(id).value.trim(); };
+    var fields = {name:v('#name'), variant:sel.value, phone:v('#phone'), email:v('#email'),
+                  comment:form.elements['comment'].value.trim(), confirm:'да', privacy:'да',
+                  event:'Новогодний мастер-класс, 20 декабря, 11:30, Вилла Гармония, Nice', payment:'наличными на месте'};
+
+    // 1) Резервный канал: письмо через FormSubmit (сервис бывает медленным, поэтому не ждём его)
+    var d = new FormData();
+    d.set('Имя', fields.name); d.set('Вариант', fields.variant); d.set('Телефон', fields.phone); d.set('email', fields.email);
+    d.set('Комментарий', fields.comment); d.set('Событие', fields.event); d.set('Оплата', fields.payment);
+    d.set('Подтверждение', 'да'); d.set('Согласие с политикой конфиденциальности', 'да');
+    d.set('_subject', 'Запись на мастер-класс 20 декабря: ' + fields.name);
+    d.set('_template', 'table'); d.set('_captcha', 'false'); d.set('_replyto', fields.email);
     d.set('_autoresponse', 'Здравствуйте! Мы получили вашу заявку на новогодний мастер-класс 20 декабря в 11:30 на вилле «Гармония» (314 Corniche de Magnan, Nice). Организатор свяжется с вами, чтобы подтвердить запись и уточнить все детали. Оплата наличными на месте. До встречи!');
+    var viaMail = fetch(ENDPOINT, {method:'POST', headers:{'Accept':'application/json'}, body:d, keepalive:false})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return r.ok && String(j.success) !== 'false'; }); })
+      .catch(function(){ return false; });
 
-    send.disabled = true; send.textContent = 'Отправляю, это может занять до минуты...';
-    var ctl = new AbortController(); var timer = setTimeout(function(){ ctl.abort(); }, 60000);
-    fetch(ENDPOINT, {method:'POST', headers:{'Accept':'application/json'}, body:d, signal:ctl.signal})
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, j:j}; }); })
-      .then(function(res){
-        clearTimeout(timer);
-        if(!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || '');
-        form.style.display = 'none';
-        var done = $('#done'); done.style.display = 'block';
-        done.scrollIntoView({behavior:'smooth', block:'center'});
-      })
-      .catch(function(){
-        clearTimeout(timer);
-        showMsg('Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз. Если ошибка повторится, напишите Лейле в директ в Instagram: @365colorfull_leyla.');
-        send.disabled = false; send.textContent = 'Отправить заявку';
-      });
+    // 2) Основной канал: форма Netlify, заявки сохраняются в личном кабинете Netlify
+    var body = new URLSearchParams(Object.assign({'form-name':'masterclass'}, fields)).toString();
+    var ctl = new AbortController(); var timer = setTimeout(function(){ ctl.abort(); }, 30000);
+    var viaNetlify = fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body, signal:ctl.signal})
+      .then(function(r){ clearTimeout(timer); return r.ok; })
+      .catch(function(){ clearTimeout(timer); return false; });
+
+    send.disabled = true; send.textContent = 'Отправляю...';
+    viaNetlify.then(function(ok){ return ok ? true : viaMail; }).then(function(ok){
+      if(!ok) throw new Error('fail');
+      form.style.display = 'none';
+      var done = $('#done'); done.style.display = 'block';
+      done.scrollIntoView({behavior:'smooth', block:'center'});
+    }).catch(function(){
+      showMsg('Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз. Если ошибка повторится, напишите Лейле в директ в Instagram: @365colorfull_leyla.');
+      send.disabled = false; send.textContent = 'Отправить заявку';
+    });
   });
 })();
 </script>
