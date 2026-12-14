@@ -58,6 +58,8 @@ section{padding:96px 0;position:relative}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;background:rgba(15,42,28,.88);backdrop-filter:blur(12px);border-radius:999px;padding:0 10px 0 26px;max-width:1080px;pointer-events:auto;box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
 .logo{font:italic 600 24px/1 var(--serif);color:#fff;text-decoration:none}
 .logo span{color:var(--gold)}
+.logo img{height:46px;width:auto;display:block}
+.vlogo{height:74px;width:auto;margin:0 0 22px;display:block}
 .top nav{display:flex;gap:26px;align-items:center}
 .top nav a:not(.btn){text-decoration:none;font-weight:500;font-size:15px;color:rgba(255,255,255,.85)}
 .top nav a:not(.btn):hover{color:var(--gold)}
@@ -232,7 +234,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top">Вилла<span>·</span>Гармония</a>
+    <a class="logo" href="#top" aria-label="Вилла Гармония"><img src="img/villa-harmonie.png" alt="Villa Harmonie by Koskin" width="800" height="215"></a>
     <nav>
       <a href="#program">Программа</a>
       <a href="#variants">Варианты</a>
@@ -438,7 +440,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
 <section id="place">
   <div class="wrap place">
     <div>
-      <span class="sprig" aria-hidden="true"></span>
+      <img class="vlogo" src="img/villa-harmonie.png" alt="Villa Harmonie by Koskin" width="800" height="215" loading="lazy">
       <div class="eyebrow">Где и когда</div>
       <h2 style="margin-bottom:22px">Вилла Гармония</h2>
       <p class="addr">314 Corniche de Magnan,<br>Nice</p>
@@ -475,6 +477,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
 
 <footer>
   <div class="wrap">
+    <img class="vlogo" src="img/villa-harmonie.png" alt="Villa Harmonie by Koskin" width="800" height="215" loading="lazy" style="height:64px;margin-bottom:26px">
     <div class="big">До встречи 20 декабря</div>
     <div class="links">
       <a class="btn btn-main" href="#register">Записаться</a>
