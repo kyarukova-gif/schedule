@@ -396,9 +396,9 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
             <span class="fe">Выберите один из трёх вариантов.</span>
           </label>
 
-          <label class="f" data-f="phone">Телефон для связи <small>С кодом страны, например +33 6 12 34 56 78</small>
+          <label class="f" data-f="phone">Номер телефона WhatsApp <small>Именно тот, где у вас есть WhatsApp. С кодом страны, например +33 6 12 34 56 78</small>
             <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required>
-            <span class="fe">Укажите номер телефона, чтобы организатор мог связаться с вами.</span>
+            <span class="fe">Укажите номер WhatsApp, чтобы организатор мог написать вам.</span>
           </label>
 
           <label class="f" data-f="email">Электронная почта
@@ -501,7 +501,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
     <h4>Кто отвечает за данные</h4>
     <p>Организатор мастер-класса. Связаться можно ответом на письмо организатора или в директ в Instagram: @365colorfull_leyla.</p>
     <h4>Какие данные собираются</h4>
-    <p>Имя, номер телефона, адрес электронной почты, выбранный вариант мастер-класса и необязательный комментарий.</p>
+    <p>Имя, номер телефона WhatsApp, адрес электронной почты, выбранный вариант мастер-класса и необязательный комментарий.</p>
     <h4>Зачем</h4>
     <p>Только чтобы записать вас на мастер-класс: подтвердить участие, подготовить материалы и связаться с вами по деталям.</p>
     <h4>Кто получает данные</h4>
@@ -590,7 +590,7 @@ dialog::backdrop{background:rgba(8,24,15,.7)}
 
     // 1) Резервный канал: письмо через FormSubmit (сервис бывает медленным, поэтому не ждём его)
     var d = new FormData();
-    d.set('Имя', fields.name); d.set('Вариант', fields.variant); d.set('Телефон', fields.phone); d.set('email', fields.email);
+    d.set('Имя', fields.name); d.set('Вариант', fields.variant); d.set('Телефон (WhatsApp)', fields.phone); d.set('email', fields.email);
     d.set('Комментарий', fields.comment); d.set('Событие', fields.event); d.set('Оплата', fields.payment);
     d.set('Подтверждение', 'да'); d.set('Согласие с политикой конфиденциальности', 'да');
     d.set('_subject', 'Запись на мастер-класс 20 декабря: ' + fields.name);
